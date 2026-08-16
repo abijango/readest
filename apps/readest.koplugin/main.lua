@@ -13,6 +13,7 @@ local SyncAuth = require("readest_syncauth")
 local SyncConfig = require("readest_syncconfig")
 local SyncAnnotations = require("readest_syncannotations")
 local SyncStats = require("readest_syncstats")
+local Hardcover = require("readest_hardcover")
 local SelfUpdate = require("readest_selfupdate")
 
 local ReadestSync = WidgetContainer:new{
@@ -42,6 +43,9 @@ ReadestSync.default_settings = {
     last_sync_at = nil,
     localsend_enabled = false,
     localsend_alias = nil,
+    hardcover_enabled = false,
+    hardcover_token = nil,
+    hardcover_auto = false,
 }
 
 -- ── Lifecycle ──────────────────────────────────────────────────────
@@ -544,6 +548,38 @@ function ReadestSync:addToMainMenu(menu_items)
                 callback = function()
                     self:onReadestSyncToggleAutoSync()
                 end,
+            },
+            {
+                text_func = function()
+                    if Hardcover.isConfigured(self.settings) then
+                        return _("Hardcover API token (saved)")
+                    end
+                    return _("Hardcover API token")
+                end,
+                callback = function()
+                    self:promptHardcoverToken()
+                end,
+            },
+            {
+                text = _("Hardcover auto sync"),
+                enabled_func = function()
+                    return Hardcover.isConfigured(self.settings)
+                end,
+                checked_func = function()
+                    return Hardcover.isAutoEnabled(self.settings)
+                end,
+                callback = function()
+                    self:toggleHardcoverAutoSync()
+                end,
+            },
+            {
+                text = _("Push progress to Hardcover"),
+                enabled_func = function()
+                    return Hardcover.isConfigured(self.settings) and self.ui.document ~= nil
+                end,
+                callback = function()
+                    self:pushHardcoverProgress(true)
+                end,
                 separator = true,
             },
             {
@@ -883,6 +919,63 @@ function ReadestSync:onReadestSyncToggleAutoSync(toggle)
     end
 end
 
+function ReadestSync:toggleHardcoverAutoSync()
+    if not Hardcover.isConfigured(self.settings) then
+        return
+    end
+    self.settings.hardcover_auto = not (self.settings.hardcover_auto == true)
+    G_reader_settings:saveSetting("readest_sync", self.settings)
+end
+
+function ReadestSync:promptHardcoverToken()
+    local InputDialog = require("ui/widget/inputdialog")
+    local dialog
+    dialog = InputDialog:new{
+        title = _("Hardcover API token"),
+        input = self.settings.hardcover_token or "",
+        input_hint = _("Paste token from hardcover.app → Settings → API"),
+        buttons = {{
+            {
+                text = _("Cancel"),
+                callback = function()
+                    UIManager:close(dialog)
+                end,
+            },
+            {
+                text = _("Save"),
+                is_enter_default = true,
+                callback = function()
+                    local token = dialog:getInputText() or ""
+                    token = token:gsub("^%s+", ""):gsub("%s+$", "")
+                    UIManager:close(dialog)
+                    if token == "" then
+                        self.settings.hardcover_token = nil
+                        self.settings.hardcover_enabled = false
+                        self.settings.hardcover_auto = false
+                    else
+                        self.settings.hardcover_token = token
+                        self.settings.hardcover_enabled = true
+                    end
+                    G_reader_settings:saveSetting("readest_sync", self.settings)
+                end,
+            },
+        }},
+    }
+    UIManager:show(dialog)
+    if dialog.onShowKeyboard then
+        dialog:onShowKeyboard()
+    end
+end
+
+function ReadestSync:pushHardcoverProgress(interactive)
+    if NetworkMgr:willRerunWhenOnline(function()
+        self:pushHardcoverProgress(interactive)
+    end) then
+        return
+    end
+    Hardcover.pushProgress(self.ui, self.settings, interactive)
+end
+
 function ReadestSync:onReadestSyncPushProgress()
     self:pushBookConfig(true)
 end
@@ -1054,14 +1147,22 @@ function ReadestSync:pushOpenBook(interactive)
 end
 
 function ReadestSync:onCloseDocument()
-    if self.settings.auto_sync and self.settings.access_token then
-        NetworkMgr:goOnlineToRun(function()
+    local readest_auto = self.settings.auto_sync and self.settings.access_token
+    local hardcover_auto = Hardcover.isAutoEnabled(self.settings)
+    if not readest_auto and not hardcover_auto then
+        return
+    end
+    NetworkMgr:goOnlineToRun(function()
+        if readest_auto then
             self:pushBookConfig(false)
             self:pushBookNotes(false)
             self:pushBookStats(false)
             self:pushOpenBook(false)
-        end)
-    end
+        end
+        if hardcover_auto then
+            self:pushHardcoverProgress(false)
+        end
+    end)
 end
 
 function ReadestSync:onReadestPushBooks()
@@ -1073,15 +1174,24 @@ function ReadestSync:onReadestPullBooks()
 end
 
 function ReadestSync:onPageUpdate(page)
-    if self.settings.auto_sync and self.settings.access_token and page then
-        if self.delayed_push_task then
-            UIManager:unschedule(self.delayed_push_task)
-        end
-        self.delayed_push_task = function()
+    if not page then return end
+    local readest_auto = self.settings.auto_sync and self.settings.access_token
+    local hardcover_auto = Hardcover.isAutoEnabled(self.settings)
+    if not readest_auto and not hardcover_auto then
+        return
+    end
+    if self.delayed_push_task then
+        UIManager:unschedule(self.delayed_push_task)
+    end
+    self.delayed_push_task = function()
+        if self.settings.auto_sync and self.settings.access_token then
             self:pushBookConfig(false)
         end
-        UIManager:scheduleIn(5, self.delayed_push_task)
+        if Hardcover.isAutoEnabled(self.settings) then
+            self:pushHardcoverProgress(false)
+        end
     end
+    UIManager:scheduleIn(5, self.delayed_push_task)
 end
 
 -- Waking the device with a book already open should pull like reopening

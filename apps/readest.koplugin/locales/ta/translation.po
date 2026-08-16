@@ -278,6 +278,18 @@ msgstr "%1 ஆக வெளியேறு"
 msgid "Auto sync"
 msgstr "தானியங்கி ஒத்திசைவு"
 
+msgid "Hardcover API token (saved)"
+msgstr ""
+
+msgid "Hardcover API token"
+msgstr ""
+
+msgid "Hardcover auto sync"
+msgstr ""
+
+msgid "Push progress to Hardcover"
+msgstr ""
+
 msgid "Readest library"
 msgstr "Readest நூலகம்"
 
@@ -347,6 +359,12 @@ msgstr "கடைசி ஒத்திசைவு"
 msgid "Sync Info"
 msgstr "ஒத்திசைவு தகவல்"
 
+msgid "Paste token from hardcover.app → Settings → API"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
 msgid "Library not initialized"
 msgstr "நூலகம் துவக்கப்படவில்லை"
 
@@ -355,6 +373,18 @@ msgstr "புத்தகங்கள் ஒத்திசைக்கப்�
 
 msgid "Books sync failed"
 msgstr "புத்தகங்கள் ஒத்திசைவு தோல்வி"
+
+msgid "Hardcover progress sync failed:"
+msgstr ""
+
+msgid "Configure Hardcover in the Readest plugin menu first."
+msgstr ""
+
+msgid "Cannot read progress for this book."
+msgstr ""
+
+msgid "Reading progress synced to Hardcover"
+msgstr ""
 
 msgid "Set a Readest download folder or a KOReader home folder first."
 msgstr "முதலில் ஒரு Readest பதிவிறக்க கோப்புறை அல்லது KOReader முகப்பு கோப்புறையை அமைக்கவும்."

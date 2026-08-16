@@ -278,6 +278,18 @@ msgstr "Вийти з %1"
 msgid "Auto sync"
 msgstr "Автосинхронізація"
 
+msgid "Hardcover API token (saved)"
+msgstr ""
+
+msgid "Hardcover API token"
+msgstr ""
+
+msgid "Hardcover auto sync"
+msgstr ""
+
+msgid "Push progress to Hardcover"
+msgstr ""
+
 msgid "Readest library"
 msgstr "Бібліотека Readest"
 
@@ -347,6 +359,12 @@ msgstr "Остання синхронізація"
 msgid "Sync Info"
 msgstr "Відомості про синхронізацію"
 
+msgid "Paste token from hardcover.app → Settings → API"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
 msgid "Library not initialized"
 msgstr "Бібліотека не ініціалізована"
 
@@ -355,6 +373,18 @@ msgstr "Книги синхронізовано"
 
 msgid "Books sync failed"
 msgstr "Не вдалося синхронізувати книги"
+
+msgid "Hardcover progress sync failed:"
+msgstr ""
+
+msgid "Configure Hardcover in the Readest plugin menu first."
+msgstr ""
+
+msgid "Cannot read progress for this book."
+msgstr ""
+
+msgid "Reading progress synced to Hardcover"
+msgstr ""
 
 msgid "Set a Readest download folder or a KOReader home folder first."
 msgstr "Спочатку вкажіть папку завантажень Readest або домашню папку KOReader."

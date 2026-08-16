@@ -278,6 +278,18 @@ msgstr "%1 ලෙස ඉවත් වන්න"
 msgid "Auto sync"
 msgstr "ස්වයංක්‍රීය සමමුහූර්ත"
 
+msgid "Hardcover API token (saved)"
+msgstr ""
+
+msgid "Hardcover API token"
+msgstr ""
+
+msgid "Hardcover auto sync"
+msgstr ""
+
+msgid "Push progress to Hardcover"
+msgstr ""
+
 msgid "Readest library"
 msgstr "Readest පුස්තකාලය"
 
@@ -347,6 +359,12 @@ msgstr "අවසන් සමමුහූර්තකරණය"
 msgid "Sync Info"
 msgstr "සමමුහූර්ත තොරතුරු"
 
+msgid "Paste token from hardcover.app → Settings → API"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
 msgid "Library not initialized"
 msgstr "පුස්තකාලය ආරම්භ කර නොමැත"
 
@@ -355,6 +373,18 @@ msgstr "පොත් සමමුහූර්ත විය"
 
 msgid "Books sync failed"
 msgstr "පොත් සමමුහූර්ත අසාර්ථක"
+
+msgid "Hardcover progress sync failed:"
+msgstr ""
+
+msgid "Configure Hardcover in the Readest plugin menu first."
+msgstr ""
+
+msgid "Cannot read progress for this book."
+msgstr ""
+
+msgid "Reading progress synced to Hardcover"
+msgstr ""
 
 msgid "Set a Readest download folder or a KOReader home folder first."
 msgstr "මුලින්ම Readest බාගැනීම් ෆෝල්ඩරයක් හෝ KOReader මුල් ෆෝල්ඩරයක් සකසන්න."

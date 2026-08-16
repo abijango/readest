@@ -278,6 +278,18 @@ msgstr "خروج از حساب %1"
 msgid "Auto sync"
 msgstr "همگام‌سازی خودکار"
 
+msgid "Hardcover API token (saved)"
+msgstr ""
+
+msgid "Hardcover API token"
+msgstr ""
+
+msgid "Hardcover auto sync"
+msgstr ""
+
+msgid "Push progress to Hardcover"
+msgstr ""
+
 msgid "Readest library"
 msgstr "کتابخانه Readest"
 
@@ -347,6 +359,12 @@ msgstr "آخرین همگام‌سازی"
 msgid "Sync Info"
 msgstr "اطلاعات همگام‌سازی"
 
+msgid "Paste token from hardcover.app → Settings → API"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
 msgid "Library not initialized"
 msgstr "کتابخانه راه‌اندازی نشده است"
 
@@ -355,6 +373,18 @@ msgstr "کتاب‌ها همگام شدند"
 
 msgid "Books sync failed"
 msgstr "همگام‌سازی کتاب‌ها ناموفق بود"
+
+msgid "Hardcover progress sync failed:"
+msgstr ""
+
+msgid "Configure Hardcover in the Readest plugin menu first."
+msgstr ""
+
+msgid "Cannot read progress for this book."
+msgstr ""
+
+msgid "Reading progress synced to Hardcover"
+msgstr ""
 
 msgid "Set a Readest download folder or a KOReader home folder first."
 msgstr "ابتدا یک پوشهٔ دانلود Readest یا پوشهٔ خانگی KOReader تعیین کنید."

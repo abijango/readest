@@ -138,6 +138,16 @@ end
 package.preload["ui/widget/multiinputdialog"] = function()
     return { new = function(_, o) return o or {} end }
 end
+package.preload["ui/widget/inputdialog"] = function()
+    return {
+        new = function(_, o)
+            o = o or {}
+            o.getInputText = function(self) return self.input or "" end
+            o.onShowKeyboard = function() end
+            return o
+        end,
+    }
+end
 package.preload["ui/widget/container/widgetcontainer"] = function()
     return {
         new = function(self, o)

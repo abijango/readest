@@ -278,6 +278,18 @@ msgstr "%1 হিসেবে লগ আউট করুন"
 msgid "Auto sync"
 msgstr "অটো সিঙ্ক"
 
+msgid "Hardcover API token (saved)"
+msgstr ""
+
+msgid "Hardcover API token"
+msgstr ""
+
+msgid "Hardcover auto sync"
+msgstr ""
+
+msgid "Push progress to Hardcover"
+msgstr ""
+
 msgid "Readest library"
 msgstr "Readest লাইব্রেরি"
 
@@ -347,6 +359,12 @@ msgstr "শেষ সিঙ্ক"
 msgid "Sync Info"
 msgstr "সিঙ্ক তথ্য"
 
+msgid "Paste token from hardcover.app → Settings → API"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
 msgid "Library not initialized"
 msgstr "লাইব্রেরি প্রারম্ভ করা হয়নি"
 
@@ -355,6 +373,18 @@ msgstr "বইগুলি সিঙ্ক হয়েছে"
 
 msgid "Books sync failed"
 msgstr "বই সিঙ্ক ব্যর্থ"
+
+msgid "Hardcover progress sync failed:"
+msgstr ""
+
+msgid "Configure Hardcover in the Readest plugin menu first."
+msgstr ""
+
+msgid "Cannot read progress for this book."
+msgstr ""
+
+msgid "Reading progress synced to Hardcover"
+msgstr ""
 
 msgid "Set a Readest download folder or a KOReader home folder first."
 msgstr "প্রথমে একটি Readest ডাউনলোড ফোল্ডার বা KOReader হোম ফোল্ডার সেট করুন।"
