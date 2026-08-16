@@ -1,5 +1,5 @@
-require("spec_helper")
-
+local spec_helper = require("spec_helper")
+local lfs = require("lfs")
 local Hardcover = require("readest_hardcover")
 
 describe("Hardcover.extractIsbn", function()
@@ -75,7 +75,28 @@ describe("Hardcover.selectEdition", function()
     end)
 end)
 
+local function isolateConfigDirs()
+    local root = require("datastorage"):getSettingsDir()
+    Hardcover._plugin_dir = root .. "/plugin"
+    Hardcover._settings_dir = root .. "/settings"
+    lfs.mkdir(Hardcover._plugin_dir)
+    lfs.mkdir(Hardcover._settings_dir)
+end
+
+local function writeConfigFile(dir, name, body)
+    local path = dir .. "/" .. name
+    local f = assert(io.open(path, "w"))
+    f:write(body)
+    f:close()
+    return path
+end
+
 describe("Hardcover.isConfigured", function()
+    before_each(function()
+        spec_helper.reset()
+        isolateConfigDirs()
+    end)
+
     it("requires enabled plus a token", function()
         assert.is_false(Hardcover.isConfigured({ hardcover_enabled = true }))
         assert.is_false(Hardcover.isConfigured({
@@ -98,6 +119,92 @@ describe("Hardcover.isConfigured", function()
             hardcover_token = "tok",
             hardcover_auto = true,
         }))
+    end)
+end)
+
+describe("Hardcover.loadFileConfig", function()
+    before_each(function()
+        spec_helper.reset()
+        isolateConfigDirs()
+    end)
+
+    it("loads a lua token from the plugin folder and defaults auto to true", function()
+        writeConfigFile(Hardcover._plugin_dir, "hardcover_config.lua", [[
+return {
+    token = "file-tok",
+}
+]])
+        local conf = Hardcover.loadFileConfig()
+        assert.are.equal("file-tok", conf.token)
+        assert.is_true(conf.auto)
+        assert.is_true(Hardcover.isConfigured({}))
+        assert.is_true(Hardcover.isAutoEnabled({}))
+    end)
+
+    it("respects auto = false in the lua file", function()
+        writeConfigFile(Hardcover._plugin_dir, "hardcover_config.lua", [[
+return {
+    token = "file-tok",
+    auto = false,
+}
+]])
+        assert.is_true(Hardcover.isConfigured({}))
+        assert.is_false(Hardcover.isAutoEnabled({}))
+    end)
+
+    it("loads a plain-text token file from the plugin folder", function()
+        writeConfigFile(Hardcover._plugin_dir, "hardcover_token.txt", "  file-txt-tok  \n")
+        local conf = Hardcover.loadFileConfig()
+        assert.are.equal("file-txt-tok", conf.token)
+        assert.is_true(conf.auto)
+    end)
+
+    it("falls back to KOReader's settings dir", function()
+        writeConfigFile(Hardcover._settings_dir, "hardcover_config.lua", [[
+return { token = "settings-tok" }
+]])
+        assert.are.equal("settings-tok", Hardcover.token({}))
+    end)
+
+    it("still loads the older settings-dir filename", function()
+        writeConfigFile(Hardcover._settings_dir, "readest_hardcover.lua", [[
+return { token = "legacy-tok" }
+]])
+        assert.are.equal("legacy-tok", Hardcover.token({}))
+    end)
+
+    it("prefers the plugin folder over the settings dir", function()
+        writeConfigFile(Hardcover._plugin_dir, "hardcover_config.lua", [[
+return { token = "plugin-tok" }
+]])
+        writeConfigFile(Hardcover._settings_dir, "hardcover_config.lua", [[
+return { token = "settings-tok" }
+]])
+        assert.are.equal("plugin-tok", Hardcover.token({}))
+    end)
+
+    it("prefers the settings file over plugin-menu settings", function()
+        writeConfigFile(Hardcover._plugin_dir, "hardcover_config.lua", [[
+return { token = "file-tok", auto = true }
+]])
+        assert.are.equal("file-tok", Hardcover.token({
+            hardcover_enabled = true,
+            hardcover_token = "menu-tok",
+            hardcover_auto = false,
+        }))
+        assert.is_true(Hardcover.isAutoEnabled({
+            hardcover_enabled = true,
+            hardcover_token = "menu-tok",
+            hardcover_auto = false,
+        }))
+    end)
+
+    it("ignores the example placeholder token", function()
+        writeConfigFile(Hardcover._plugin_dir, "hardcover_config.lua", [[
+return { token = "PASTE_YOUR_HARDCOVER_TOKEN_HERE", auto = true }
+]])
+        assert.is_nil(Hardcover.loadFileConfig())
+        assert.is_false(Hardcover.isConfigured({}))
     end)
 end)
 
@@ -138,6 +245,8 @@ describe("Hardcover.pushProgress", function()
     end
 
     before_each(function()
+        spec_helper.reset()
+        isolateConfigDirs()
         calls = {}
         Hardcover._request = function(_token, query, variables)
             calls[#calls + 1] = { query = query, variables = variables }

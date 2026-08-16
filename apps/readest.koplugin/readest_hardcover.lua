@@ -256,15 +256,159 @@ function Hardcover.selectEdition(isbn_edition, user_book)
     return nil
 end
 
+-- Prefer the plugin folder (next to main.lua) so the token file is easy to
+-- keep with the sideloaded plugin. On Kobo:
+--   .adds/koreader/plugins/readest.koplugin/hardcover_config.lua
+-- The filename cannot be readest_hardcover.lua — that is this module.
+-- KOReader's settings dir is still checked as a fallback.
+Hardcover.CONFIG_LUA = "hardcover_config.lua"
+Hardcover.CONFIG_TXT = "hardcover_token.txt"
+
+local MODULE_DIR = (function()
+    local info = debug.getinfo(1, "S")
+    local source = info and info.source
+    if source and source:sub(1, 1) == "@" then
+        source = source:sub(2)
+    end
+    local dir = source and source:match("(.*/)")
+    if dir then
+        return dir:gsub("/$", "")
+    end
+    return nil
+end)()
+
+function Hardcover.pluginDir()
+    if Hardcover._plugin_dir then return Hardcover._plugin_dir end
+    return MODULE_DIR
+end
+
+function Hardcover.settingsDir()
+    if Hardcover._settings_dir then return Hardcover._settings_dir end
+    local ok, DataStorage = pcall(require, "datastorage")
+    if not ok or not DataStorage or not DataStorage.getSettingsDir then
+        return nil
+    end
+    return DataStorage:getSettingsDir()
+end
+
+function Hardcover.configDir()
+    return Hardcover.pluginDir()
+end
+
+function Hardcover.configLuaPath()
+    local dir = Hardcover.pluginDir()
+    return dir and (dir .. "/" .. Hardcover.CONFIG_LUA) or nil
+end
+
+function Hardcover.configTxtPath()
+    local dir = Hardcover.pluginDir()
+    return dir and (dir .. "/" .. Hardcover.CONFIG_TXT) or nil
+end
+
+function Hardcover.configDirs()
+    local dirs, seen = {}, {}
+    for _, dir in ipairs({ Hardcover.pluginDir(), Hardcover.settingsDir() }) do
+        if dir and dir ~= "" and not seen[dir] then
+            seen[dir] = true
+            dirs[#dirs + 1] = dir
+        end
+    end
+    return dirs
+end
+
+local function readFile(path)
+    local f = io.open(path, "r")
+    if not f then return nil end
+    local body = f:read("*a")
+    f:close()
+    return body
+end
+
+local function usableToken(raw)
+    local token = trim(raw)
+    token = token:gsub("^\239\187\191", "")
+    token = trim(token)
+    if #token >= 2 then
+        local first, last = token:sub(1, 1), token:sub(-1)
+        if (first == '"' and last == '"') or (first == "'" and last == "'") then
+            token = trim(token:sub(2, -2))
+        end
+    end
+    if token == "" then return nil end
+    if token:find("PASTE_YOUR", 1, true) then return nil end
+    return token
+end
+
+local function loadFromDir(dir, lua_name, txt_name)
+    local lua_path = dir .. "/" .. lua_name
+    local body = readFile(lua_path)
+    if body and trim(body) ~= "" then
+        local ok, conf = pcall(dofile, lua_path)
+        if ok and type(conf) == "table" then
+            local token = usableToken(conf.token or conf.access_token)
+            if token then
+                local auto = conf.auto
+                if auto == nil then auto = conf.hardcover_auto end
+                if auto == nil then auto = true end
+                return { token = token, auto = auto and true or false }
+            end
+        elseif trim(body) ~= "" then
+            logger.warn("Hardcover: could not load", lua_path, conf)
+        end
+    end
+
+    local token = usableToken(readFile(dir .. "/" .. txt_name))
+    if token then
+        return { token = token, auto = true }
+    end
+    return nil
+end
+
+-- File config wins over leftover plugin-menu settings. Lua form:
+--   return { token = "…", auto = true }
+-- Plain-text form: the token alone in hardcover_token.txt
+-- Plugin folder is checked first, then KOReader's settings dir (including
+-- the hardcover-2 filenames readest_hardcover.lua / .txt).
+function Hardcover.loadFileConfig()
+    local plugin = Hardcover.pluginDir()
+    if plugin then
+        local conf = loadFromDir(plugin, Hardcover.CONFIG_LUA, Hardcover.CONFIG_TXT)
+        if conf then return conf end
+    end
+    local settings = Hardcover.settingsDir()
+    if settings and settings ~= plugin then
+        local conf = loadFromDir(settings, Hardcover.CONFIG_LUA, Hardcover.CONFIG_TXT)
+            or loadFromDir(settings, "readest_hardcover.lua", "readest_hardcover.txt")
+        if conf then return conf end
+    end
+    return nil
+end
+
+function Hardcover.resolvedConfig(settings)
+    local file = Hardcover.loadFileConfig()
+    if file and file.token then
+        return file
+    end
+    settings = settings or {}
+    local token = settings.hardcover_enabled and trim(settings.hardcover_token or "") or ""
+    if token == "" then
+        return { token = nil, auto = false }
+    end
+    return { token = token, auto = settings.hardcover_auto == true }
+end
+
 function Hardcover.isConfigured(settings)
-    return settings
-        and settings.hardcover_enabled
-        and settings.hardcover_token
-        and trim(settings.hardcover_token) ~= ""
+    local conf = Hardcover.resolvedConfig(settings)
+    return conf.token ~= nil
 end
 
 function Hardcover.isAutoEnabled(settings)
-    return Hardcover.isConfigured(settings) and settings.hardcover_auto == true
+    local conf = Hardcover.resolvedConfig(settings)
+    return conf.token ~= nil and conf.auto == true
+end
+
+function Hardcover.token(settings)
+    return Hardcover.resolvedConfig(settings).token
 end
 
 local function firstMe(me)
@@ -498,7 +642,8 @@ end
 function Hardcover.pushProgress(ui, settings, interactive)
     if not Hardcover.isConfigured(settings) then
         if interactive then
-            toast(_("Configure Hardcover in the Readest plugin menu first."), 3)
+            local path = Hardcover.configLuaPath() or Hardcover.CONFIG_LUA
+            toast(_("No Hardcover token. Copy hardcover_config.lua to:") .. " " .. path, 4)
         end
         return false, "not configured"
     end
@@ -511,7 +656,7 @@ function Hardcover.pushProgress(ui, settings, interactive)
         return false, "no progress"
     end
 
-    local token = settings.hardcover_token
+    local token = Hardcover.token(settings)
     local user_id, auth_err = authenticate(token)
     if not user_id then return fail(interactive, auth_err) end
 

@@ -1,0 +1,15 @@
+-- Rename this file to hardcover_config.lua (same folder as main.lua)
+-- and paste your token. On Kobo that path is:
+--   .adds/koreader/plugins/readest.koplugin/hardcover_config.lua
+--
+-- Get the token from hardcover.app → Settings → API.
+-- Restart KOReader after saving the file.
+--
+-- Replacing the whole plugin folder overwrites this file — copy it aside
+-- first, then put it back, or merge instead of deleting the folder.
+
+return {
+    token = "PASTE_YOUR_HARDCOVER_TOKEN_HERE",
+    -- Push progress automatically on page turns and book close.
+    auto = true,
+}

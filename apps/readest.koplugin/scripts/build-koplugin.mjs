@@ -116,6 +116,8 @@ function main() {
       `${PLUGIN_NAME}/spec/*`,
       `${PLUGIN_NAME}/.busted`,
       `${PLUGIN_NAME}/native/*`,
+      `${PLUGIN_NAME}/hardcover_config.lua`,
+      `${PLUGIN_NAME}/hardcover_token.txt`,
     ];
     const binDir = path.join(PLUGIN_DIR, 'bin');
     const bins = fs.existsSync(binDir) ? fs.readdirSync(binDir) : [];

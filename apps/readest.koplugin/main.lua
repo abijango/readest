@@ -552,24 +552,12 @@ function ReadestSync:addToMainMenu(menu_items)
             {
                 text_func = function()
                     if Hardcover.isConfigured(self.settings) then
-                        return _("Hardcover API token (saved)")
+                        return _("Hardcover: settings file loaded")
                     end
-                    return _("Hardcover API token")
+                    return _("Hardcover: no settings file")
                 end,
                 callback = function()
-                    self:promptHardcoverToken()
-                end,
-            },
-            {
-                text = _("Hardcover auto sync"),
-                enabled_func = function()
-                    return Hardcover.isConfigured(self.settings)
-                end,
-                checked_func = function()
-                    return Hardcover.isAutoEnabled(self.settings)
-                end,
-                callback = function()
-                    self:toggleHardcoverAutoSync()
+                    self:showHardcoverConfigHelp()
                 end,
             },
             {
@@ -919,52 +907,16 @@ function ReadestSync:onReadestSyncToggleAutoSync(toggle)
     end
 end
 
-function ReadestSync:toggleHardcoverAutoSync()
-    if not Hardcover.isConfigured(self.settings) then
-        return
+function ReadestSync:showHardcoverConfigHelp()
+    local path = Hardcover.configLuaPath() or Hardcover.CONFIG_LUA
+    local body
+    if Hardcover.isConfigured(self.settings) then
+        body = _("Hardcover token loaded from:") .. "\n" .. path
+    else
+        body = _("Rename hardcover_config.lua.example to hardcover_config.lua in this plugin folder and paste your token.")
+            .. "\n" .. path
     end
-    self.settings.hardcover_auto = not (self.settings.hardcover_auto == true)
-    G_reader_settings:saveSetting("readest_sync", self.settings)
-end
-
-function ReadestSync:promptHardcoverToken()
-    local InputDialog = require("ui/widget/inputdialog")
-    local dialog
-    dialog = InputDialog:new{
-        title = _("Hardcover API token"),
-        input = self.settings.hardcover_token or "",
-        input_hint = _("Paste token from hardcover.app → Settings → API"),
-        buttons = {{
-            {
-                text = _("Cancel"),
-                callback = function()
-                    UIManager:close(dialog)
-                end,
-            },
-            {
-                text = _("Save"),
-                is_enter_default = true,
-                callback = function()
-                    local token = dialog:getInputText() or ""
-                    token = token:gsub("^%s+", ""):gsub("%s+$", "")
-                    UIManager:close(dialog)
-                    if token == "" then
-                        self.settings.hardcover_token = nil
-                        self.settings.hardcover_enabled = false
-                        self.settings.hardcover_auto = false
-                    else
-                        self.settings.hardcover_token = token
-                        self.settings.hardcover_enabled = true
-                    end
-                    G_reader_settings:saveSetting("readest_sync", self.settings)
-                end,
-            },
-        }},
-    }
-    UIManager:show(dialog)
-    if dialog.onShowKeyboard then
-        dialog:onShowKeyboard()
-    end
+    UIManager:show(InfoMessage:new{ text = body, timeout = 8 })
 end
 
 function ReadestSync:pushHardcoverProgress(interactive)

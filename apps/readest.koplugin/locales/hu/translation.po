@@ -278,13 +278,10 @@ msgstr "Kijelentkezés mint %1"
 msgid "Auto sync"
 msgstr "Automatikus szinkron"
 
-msgid "Hardcover API token (saved)"
+msgid "Hardcover: settings file loaded"
 msgstr ""
 
-msgid "Hardcover API token"
-msgstr ""
-
-msgid "Hardcover auto sync"
+msgid "Hardcover: no settings file"
 msgstr ""
 
 msgid "Push progress to Hardcover"
@@ -359,10 +356,10 @@ msgstr "Utolsó szinkronizálás"
 msgid "Sync Info"
 msgstr "Szinkronizálási adatok"
 
-msgid "Paste token from hardcover.app → Settings → API"
+msgid "Hardcover token loaded from:"
 msgstr ""
 
-msgid "Save"
+msgid "Rename hardcover_config.lua.example to hardcover_config.lua in this plugin folder and paste your token."
 msgstr ""
 
 msgid "Library not initialized"
@@ -377,7 +374,7 @@ msgstr "A könyvek szinkronizálása sikertelen"
 msgid "Hardcover progress sync failed:"
 msgstr ""
 
-msgid "Configure Hardcover in the Readest plugin menu first."
+msgid "No Hardcover token. Copy hardcover_config.lua to:"
 msgstr ""
 
 msgid "Cannot read progress for this book."
